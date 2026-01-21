@@ -219,7 +219,8 @@ void Terminal::ProcessData(const void* buf, size_t count) {
     for (; begin != end; ++begin) {
       if (*begin >= ' ' && *begin <= '~') {
         if (current_screen_->cursor_x == size_.ws_col) {
-          if (++current_screen_->cursor_y >= size_.ws_row) {
+          if (++current_screen_->cursor_y >= size_.ws_row ||
+              current_screen_->cursor_y == scrollbottom) {
             Scroll(false);
             --current_screen_->cursor_y;
           }
@@ -343,9 +344,8 @@ void Terminal::ProcessData(const void* buf, size_t count) {
               current_screen_->cursor_x = 0;
             }
 
-            // TODO(mortehu): Check if we need to test against scrollbottom as
-            // well.
-            if (current_screen_->cursor_y >= size_.ws_row) {
+            if (current_screen_->cursor_y == scrollbottom ||
+                current_screen_->cursor_y >= size_.ws_row) {
               Scroll(false);
               --current_screen_->cursor_y;
             }
