@@ -1,6 +1,7 @@
 #ifndef TERMINAL_H_
 #define TERMINAL_H_ 1
 
+#include <cstdint>
 #include <string.h>
 #include <functional>
 #include <memory>
