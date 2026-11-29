@@ -52,11 +52,9 @@
 
 namespace {
 
-int print_version;
 int print_help;
 
 struct option long_options[] = {{"tty-log", required_argument, 0, 'L'},
-                                {"version", no_argument, &print_version, 1},
                                 {"help", no_argument, &print_help, 1},
                                 {0, 0, 0, 0}};
 
@@ -887,16 +885,9 @@ int main(int argc, char** argv) {
         "  -L, --tty-log=FILE  log all data sent to and received from the tty to "
         "                      FILE\n"
         "      --help     display this help and exit\n"
-        "      --version  display version information\n"
         "\n"
         "Report bugs to <morten.hustveit@gmail.com>\n",
         argv[0]);
-
-    return EXIT_SUCCESS;
-  }
-
-  if (print_version) {
-    fprintf(stdout, "%s\n", PACKAGE_STRING);
 
     return EXIT_SUCCESS;
   }
