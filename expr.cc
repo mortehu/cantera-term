@@ -53,7 +53,7 @@ bool Expression::ToString(std::string* result, const Terminal::State* draw_state
   switch (value.type) {
     case kNumeric:
       if (!mpfr::isfinite(value.numeric)) return false;
-      *result = value.numeric.toString();
+      *result = value.numeric.toString(15);
       break;
 
     case kString:

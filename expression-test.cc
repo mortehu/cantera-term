@@ -19,7 +19,7 @@ void TestExpression(const std::string& input, const std::string& expected) {
 
   std::string result;
 
-  if (!expression->ToString(&result)) {
+  if (!expression->ToString(&result, nullptr)) {
     fprintf(stderr, "Failed to evaluate \"%s\": %s\n", input.c_str(),
             parse_context.Error().c_str());
 
@@ -45,7 +45,7 @@ void TestInvalidExpression(const std::string& input) {
 
   std::string result;
 
-  if (!expression->ToString(&result))
+  if (!expression->ToString(&result, nullptr))
     return;
 
   fprintf(stderr, "Unexpectedly succeeded evaluating \"%s\"\n", input.c_str());

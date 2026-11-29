@@ -1,5 +1,6 @@
 build --copt=-Wall
 build --copt=-pthread
-build --cxxopt=-std=c++14
+build --cxxopt=-std=c++20
 build --cxxopt=-fpermissive
 build --linkopt=-pthread
+common --ui_event_filters=-debug
