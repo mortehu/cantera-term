@@ -4,6 +4,7 @@
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <X11/cursorfont.h>
 #include <X11/keysym.h>
 
 #include <GL/glew.h>
@@ -73,6 +74,7 @@ void X11_Setup(void) {
   attr.backing_store = NotUseful;
   attr.border_pixel = 0;
   attr.colormap = color_map;
+  attr.cursor = XCreateFontCursor(X11_display, XC_left_ptr);
   attr.event_mask =
       ExposureMask | ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
       KeyPressMask | KeyReleaseMask | FocusChangeMask | EnterWindowMask |
@@ -82,7 +84,10 @@ void X11_Setup(void) {
       X11_display, RootWindow(X11_display, X11_visual->screen), 0, 0,
       X11_window_width, X11_window_height, 0, X11_visual->depth, InputOutput,
       X11_visual->visual,
-      CWBackingStore | CWBorderPixel | CWColormap | CWEventMask, &attr);
+      CWBackingStore | CWBorderPixel | CWColormap | CWCursor | CWEventMask,
+      &attr);
+
+  XFreeCursor(X11_display, attr.cursor);
 
   if (!(wmhints = XAllocWMHints())) errx(EXIT_FAILURE, "XAllocWMHints failed");
 
