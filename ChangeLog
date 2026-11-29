@@ -1,5 +1,0 @@
-cantera-term 31
-
- * Ported to C++.
- * Added support for parsing math expressions inside the terminal process.
- * Added some integration with GNU Bash.
