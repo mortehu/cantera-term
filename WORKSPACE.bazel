@@ -1,0 +1,2 @@
+# Bazel workspace marker for legacy --noenable_bzlmod builds.
+# Primary dependency management is configured in MODULE.bazel.

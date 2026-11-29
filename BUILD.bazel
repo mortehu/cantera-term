@@ -1,0 +1,183 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+exports_files([
+    "cantera-term.desktop",
+    "doc/cantera-term.1",
+])
+
+cc_library(
+    name = "message",
+    srcs = ["message.cc"],
+    hdrs = ["message.h"],
+)
+
+cc_library(
+    name = "command",
+    srcs = ["command.cc"],
+    hdrs = ["command.h"],
+)
+
+cc_library(
+    name = "terminal",
+    srcs = ["terminal.cc"],
+    hdrs = ["terminal.h"],
+)
+
+cc_library(
+    name = "completion",
+    srcs = ["completion.cc"],
+    hdrs = ["completion.h"],
+    deps = [":terminal"],
+)
+
+cc_library(
+    name = "tree",
+    srcs = ["tree.cc"],
+    hdrs = ["tree.h"],
+    deps = [":terminal"],
+)
+
+cc_library(
+    name = "font",
+    srcs = ["font.c"],
+    hdrs = ["font.h"],
+    copts = ["-I/usr/include/freetype2"],
+    linkopts = [
+        "-lfontconfig",
+        "-lfreetype",
+    ],
+)
+
+cc_library(
+    name = "opengl",
+    hdrs = ["opengl.h"],
+    linkopts = [
+        "-lGLEW",
+        "-lGL",
+    ],
+)
+
+cc_library(
+    name = "x11",
+    srcs = ["x11.c"],
+    hdrs = ["x11.h"],
+    linkopts = [
+        "-lX11",
+        "-lGLEW",
+        "-lGL",
+    ],
+)
+
+cc_library(
+    name = "glyph",
+    srcs = ["glyph.c"],
+    hdrs = ["glyph.h"],
+    linkopts = ["-lGL"],
+    deps = [
+        ":font",
+        ":opengl",
+        ":x11",
+    ],
+)
+
+cc_library(
+    name = "draw",
+    srcs = ["draw-gl-30.cc"],
+    hdrs = ["draw.h"],
+    linkopts = [
+        "-lGLEW",
+        "-lGL",
+    ],
+    deps = [
+        ":font",
+        ":glyph",
+        ":opengl",
+        ":terminal",
+        ":x11",
+        "//base:string",
+    ],
+)
+
+genrule(
+    name = "expression_parser_gen",
+    srcs = ["expression-parser.yy"],
+    outs = [
+        "expression-parser.cc",
+        "expression-parser.hh",
+        "location.hh",
+        "position.hh",
+        "stack.hh",
+    ],
+    cmd = "bison --defines=$(location expression-parser.hh) -o $(location expression-parser.cc) $(location expression-parser.yy) && touch $(location position.hh) $(location stack.hh)",
+)
+
+genrule(
+    name = "expression_lexer_gen",
+    srcs = ["expression-lexer.ll"],
+    outs = ["expression-lexer.cc"],
+    cmd = "flex -o $(location expression-lexer.cc) $(location expression-lexer.ll)",
+)
+
+cc_library(
+    name = "expression",
+    srcs = [
+        "expr-parse.cc",
+        "expr.cc",
+        "expression-lexer.cc",
+        "expression-parser.cc",
+    ],
+    hdrs = [
+        "expr-parse.h",
+        "expr.h",
+        "expression-parser.hh",
+        "location.hh",
+        "position.hh",
+        "stack.hh",
+    ],
+    linkopts = ["-lmpfr"],
+    deps = [
+        ":terminal",
+        "//base:string",
+    ],
+)
+
+cc_binary(
+    name = "cantera-term",
+    srcs = ["main.cc"],
+    linkopts = [
+        "-lutil",
+        "-lm",
+        "-Wl,-z,relro",
+    ],
+    local_defines = ['PACKAGE_STRING="cantera-term 32"'],
+    deps = [
+        ":command",
+        ":completion",
+        ":draw",
+        ":expression",
+        ":font",
+        ":glyph",
+        ":message",
+        ":terminal",
+        ":tree",
+        ":x11",
+        "//base:file",
+        "//base:string",
+    ],
+)
+
+cc_test(
+    name = "expression-test",
+    srcs = ["expression-test.cc"],
+    deps = [
+        ":expression",
+        ":message",
+        "//base:string",
+    ],
+)
+
+cc_test(
+    name = "fuzz-test",
+    srcs = ["fuzz-test.cc"],
+    deps = [":terminal"],
+)

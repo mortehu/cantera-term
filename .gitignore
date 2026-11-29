@@ -47,3 +47,5 @@
 /location.hh
 /position.hh
 /stack.hh
+/bazel-*
+/MODULE.bazel.lock
