@@ -288,7 +288,7 @@ static void TTYReadThread(int logfd) {
     if (result == -1 && errno != EAGAIN && errno != EWOULDBLOCK) break;
 
     if (logfd != -1) {
-      write(logfd, buf, fill);
+      if (-1 == write(logfd, buf, fill)) break;
     }
 
     if (!buffer_mutex.try_lock()) {
